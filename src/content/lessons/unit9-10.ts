@@ -223,14 +223,14 @@ export const UNIT9_LESSONS: Lesson[] = [
     minutes: [20, 30],
     ...review,
     prediction: {
-      prompt: "An electron is released from rest at a point where $V= +80\\,\\mathrm{V}$ and moves to $V=0$. Its kinetic energy gained is",
+      prompt: "An electron is released from rest at a point where $V=0$ and moves to a point where $V= +80\\,\\mathrm{V}$. Its kinetic energy gained is",
       choices: [
         { id: "A", text: "$80\\,\\mathrm{J}$." },
         { id: "B", text: "$80\\,\\mathrm{eV}$, about $1.3\\times 10^{-17}\\,\\mathrm{J}$.", correct: true },
         { id: "C", text: "zero; electrons go to high potential." },
         { id: "D", text: "negative, so the speed is imaginary." },
       ],
-      explanation: "$q$ is negative, so $U=qV$ is lower at $V=0$ than at $+80\\,\\mathrm{V}$. $\\Delta K = -q\\Delta V = e(80\\,\\mathrm{V})=80\\,\\mathrm{eV}$. Electrons are released from rest toward higher $V$ if they start at lower $U$, i.e. they go to higher potential.",
+      explanation: "$q$ is negative, so $U=qV$ is lower at $+80\\,\\mathrm{V}$ than at $V=0$. $\\Delta K = -q\\Delta V = e(80\\,\\mathrm{V})=80\\,\\mathrm{eV}$. Released from rest, an electron moves toward higher $V$, where its $U$ is lower.",
     },
     explanation: {
       model: "If electrostatic forces are the only forces doing work, $K+qV$ is constant (same $V$ reference throughout).",
