@@ -349,6 +349,14 @@ export interface ContentIssue {
 }
 
 export interface StudentState {
+  lessonProgress?: Record<string, {
+    pred?: string;
+    predDone?: boolean;
+    faded?: number;
+    rep?: string;
+    repDone?: boolean;
+    independentDone?: boolean;
+  }>;
   version: 1;
   role: "student" | "instructor" | "editor" | "parent";
   profile: StudentProfile | null;

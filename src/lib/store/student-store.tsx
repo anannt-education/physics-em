@@ -121,7 +121,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(KEY);
       // Hydrate from browser storage after mount.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setStateRaw(JSON.parse(raw) as StudentState);
+      if (raw) setStateRaw({ ...defaultState(), ...JSON.parse(raw) });
     } catch {
       /* ignore corrupt storage */
     }

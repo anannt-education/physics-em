@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Lesson } from "@/lib/types";
+import type { Lesson, StudentState } from "@/lib/types";
 import { FrameworkStrip } from "@/components/Framework";
 import { IssueButton } from "@/components/IssueButton";
 import { RichText } from "@/components/math/RichText";
@@ -19,14 +19,25 @@ import { isLesson2Slug } from "@/lib/mount";
 import { redirectToGate } from "@/lib/gate-client";
 
 export function LessonView({ lesson }: { lesson: Lesson }) {
+  const { loaded } = useStudent();
+  return loaded ? <RestoredLesson key={lesson.id} lesson={lesson} /> : <p role="status">Loading lesson…</p>;
+}
+
+function RestoredLesson({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
   const { state, setState, log } = useStudent();
-  const [pred, setPred] = useState<string>();
-  const [predDone, setPredDone] = useState(false);
-  const [faded, setFaded] = useState(0);
-  const [rep, setRep] = useState("");
-  const [repDone, setRepDone] = useState(false);
-  const [independentDone, setIndependentDone] = useState(false);
+  type Checkpoint = NonNullable<StudentState["lessonProgress"]>[string];
+  const { pred, predDone = false, faded = 0, rep = "", repDone = false, independentDone = false } =
+    state.lessonProgress?.[lesson.id] ?? {};
+  function save(patch: Checkpoint) {
+    setState(prev => ({
+      ...prev,
+      lessonProgress: {
+        ...prev.lessonProgress,
+        [lesson.id]: { ...prev.lessonProgress?.[lesson.id], ...patch },
+      },
+    }));
+  }
 
   const items = useMemo(
     () => lesson.independentItemIds.map(itemById).filter((i): i is NonNullable<typeof i> => Boolean(i)),
@@ -87,7 +98,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
                 variant={pred === c.id ? "default" : "outline"}
                 className="h-auto justify-start whitespace-normal py-2 text-left"
                 disabled={predDone}
-                onClick={() => setPred(c.id)}
+                onClick={() => save({ pred: c.id })}
               >
                 <span className="mr-2 font-medium">{c.id}.</span>
                 <RichText text={c.text} />
@@ -98,7 +109,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
             <Button
               disabled={!pred}
               onClick={() => {
-                setPredDone(true);
+                save({ predDone: true });
                 const choice = lesson.prediction.choices.find((c) => c.id === pred);
                 log({
                   type: "lesson_prediction",
@@ -204,7 +215,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
                       size="sm"
                       variant="outline"
                       onClick={() => {
-                        setFaded(i + 1);
+                        save({ faded: i + 1 });
                         if (i + 1 === lesson.fadedExample.steps.length - 1) {
                           setState((s) => ({
                             ...s,
@@ -231,12 +242,12 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
           <p className="text-sm">
             <RichText text={lesson.representationTask.prompt} />
           </p>
-          <Textarea rows={5} value={rep} onChange={(e) => setRep(e.target.value)} placeholder="Describe your diagram, graph, or reasoning in words. This counts toward independence; video does not." />
+          <Textarea rows={5} value={rep} onChange={(e) => save({ rep: e.target.value })} placeholder="Describe your diagram, graph, or reasoning in words. This counts toward independence; video does not." />
           {!repDone ? (
             <Button
               disabled={rep.trim().length < 20}
               onClick={() => {
-                setRepDone(true);
+                save({ repDone: true });
                 log({
                   type: "representation_submitted",
                   lessonId: lesson.id,
@@ -326,7 +337,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
                         });
                       }
                     }
-                    setIndependentDone(true);
+                    save({ independentDone: true });
                   }}
                 />
               </CardContent>
