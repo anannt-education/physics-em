@@ -1,5 +1,6 @@
 "use client";
 
+import { useLessonAnswer } from "@/lib/use-lesson-answer";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -29,7 +30,7 @@ export function McqCard({
   onHint?: () => void;
   onSolution?: () => void;
 }) {
-  const [choice, setChoice] = useState<string>();
+  const [choice, setChoice] = useLessonAnswer<string | undefined>(item.id + ":choice", undefined);
   const [hintLevel, setHintLevel] = useState(0);
   const [solutionViewed, setSolutionViewed] = useState(false);
   const [submitted, setSubmitted] = useState(false);

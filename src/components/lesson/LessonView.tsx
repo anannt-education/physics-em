@@ -374,7 +374,7 @@ function RestoredLesson({ lesson }: { lesson: Lesson }) {
           }}
           disabled={!independentDone && items.length > 0}
         >
-          Mark lesson reading complete (mastery still requires independent evidence)
+          {state.completedLessons.includes(lesson.id) ? "Reading complete. Continue" : "Mark lesson reading complete (mastery still requires independent evidence)"}
         </Button>
         <Button
           variant="outline"
